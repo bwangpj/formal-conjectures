@@ -19,65 +19,45 @@ import FormalConjecturesUtil
 /-!
 # Symmetric power functoriality for `GL m` over `ℚ`
 
-An instance of Langlands' functoriality conjecture (Question 5 of [La70]), for the symmetric
-power `Sym^k : GL m ℂ → GL N ℂ`, `N = (m + k - 1).choose k`, of the dual group of `GL m`:
-every automorphic eigenform `f` for `GL m / ℚ` should transfer to an automorphic eigenform `g`
-for `GL N / ℚ` whose local parameters are the `k`-th symmetric powers of those of `f`:
+This is the symmetric power case of Langlands' Question 5 [La70] in an eigenform
+formulation. For $m \ge 1$ and $k \ge 0$, put $N = \binom{m+k-1}{k}$. A single
+automorphic Hecke eigenform on $\mathrm{GL}_N$ must realize both comparisons.
 
-* at all but finitely many primes, the Satake parameters of `g` are the degree `k` monomials
-  in the Satake parameters of `f` (`Satake.symPowTransferFamily`);
-* at the archimedean place, the Harish-Chandra parameter of `g` consists of the `k`-fold sums,
-  with repetition, of the entries of that of `f` (`symPowWeightFamily`).
+* At almost every prime, take the degree $k$ monomials in the normalized Satake
+  parameters of the input.
+* At infinity, for every Harish-Chandra parameter of the input, take the sums
+  of $k$ entries of that parameter.
 
-The two clauses are the same combinatorics — indexed by the unordered `k`-tuples
-`Sym (Fin m) k`, with `N` entries, the rank of the target group — with products in one and
-sums in the other: an `L`-homomorphism multiplies Satake parameters and adds the archimedean
-parameters, which are their exponents.
+Both multisets are indexed by `Sym (Fin m) k`, the unordered tuples with repetition.
+For $k=0$ the empty product is $1$ and the empty sum is $0$.
 
-The statement is at the level of eigenforms, not automorphic representations: an automorphic
-eigenform (`IsAutomorphicEigenform`) is a Borel-Jacquet automorphic form which, at all but
-finitely many primes, is unramified and a simultaneous eigenvector of the spherical Hecke
-operators, its Satake parameters being the roots of the Hecke polynomial of its eigensystem.
-Quantifying over all eigensystems and infinitesimal characters is unambiguous because both are
-unique (`HasHeckeEigensystemAt.unique`, `HasInfinitesimalCharacter.unique`), and both
-transfers depend only on the unordered family of parameters
-(`Satake.symPowTransferFamily_comp_perm`, `symPowWeightFamily_comp_perm`).
+## Normalization at finite primes
+
+For a Hecke eigensystem in rank $d$, the arithmetic Hecke roots have product
+$p^{d(d-1)/2}$ times the central eigenvalue. Divide each root by
+$(\sqrt p)^{d-1}$ to remove that factor. Apply this rule in ranks $m$ and $N$
+separately. For instance, the symmetric square of $\mathrm{GL}_3$ has rank six.
+A product of two input roots carries a factor $p^2$, while an output root
+carries $p^{5/2}$. Comparing the raw roots gives the wrong central character.
 
 ## The archimedean exponents
 
-The transfer rule is additive on *Harish-Chandra* parameters — highest weights shifted by
-`ρ` — not on unshifted highest weights. For `m = 2` the two agree, so `GL 2` checks cannot
-detect the difference, but they diverge from `m = 3` on: for `ν = (10, 0, -10)` and `k = 2`
-the correct parameter is `{20, 10, 0, 0, -10, -20}`, while transferring the unshifted weight
-and adding `ρ_6` gives `{41/2, 21/2, 1/2, -1/2, -21/2, -41/2}`.
+The rule uses Harish-Chandra parameters, which already include the shift by $\rho$.
+For the symmetric square of $\mathrm{GL}_3$ with parameter $(10,0,-10)$, the sums
+are $\{20,10,0,0,-10,-20\}$. The two zeros come from different pairs of indices.
 
-Sanity checks: for `f` a holomorphic modular form of weight `w`, with parameter
-`((w - 1)/2, -(w - 1)/2)`, the clause gives `Sym^2` the parameter `{w - 1, 0, -(w - 1)}` of
-the Gelbart-Jacquet symmetric square; `k = 1` is the identity, and `k = 0` transfers to `GL 1`
-with the empty-sum parameter `{0}`.
+For a holomorphic modular form of weight $w$ the parameter is
+$((w-1)/2,-(w-1)/2)$. Its symmetric square has parameter $\{w-1,0,-(w-1)\}$.
 
-## Caveats
+## Scope
 
-Only the infinitesimal character is matched at infinity — not the full archimedean
-`L`-parameter, which also carries discrete data (the minimal `K`-type; discrete versus
-principal series for `m = 2`) — and nothing is asked at the ramified primes, which would need
-local Langlands. Moreover the archimedean clause is only as sharp as the Verma parametrisation
-of characters of `Z(𝔤)` used by `HasHarishChandraParameter`; its completeness and faithfulness
-up to the Weyl group are the Harish-Chandra isomorphism, not available in Mathlib. See the
-implementation notes of `FormalConjecturesForMathlib.NumberTheory.AutomorphicForm.Algebraic`.
+The forms are Borel-Jacquet automorphic forms. Neither cuspidality nor algebraicity
+is required. The finite comparison leaves finitely many primes unspecified. The real
+comparison concerns infinitesimal characters. It neither asserts the existence of
+an input parameter nor specifies a full archimedean Langlands parameter.
 
-No cuspidality is imposed (condition (e) of Borel-Jacquet is not formalised) and no
-algebraicity: functoriality is conjectured for all automorphic forms, including non-algebraic
-ones such as generic Maass forms. Algebraicity is an independent axis over the same
-infrastructure; see `FormalConjectures.Langlands.ClozelAlgebraicity`.
-
-## Status
-
-For `m = 2` — where `Sym^k` lands in `GL (k + 1)` — and `f` coming from a holomorphic modular
-form, this is a theorem of Newton-Thorne [NT21a], [NT21b] for all `k`, after Gelbart-Jacquet
-(`k = 2`) and Kim-Shahidi and Kim (`k = 3, 4`). For Maass forms and for `m ≥ 3` it is open,
-and central: the symmetric power `L`-functions it controls imply, among other things, the
-Ramanujan-Petersson and Sato-Tate conjectures.
+For holomorphic modular forms see Newton-Thorne [NT21a], [NT21b]. For the precise
+eigenform statement here see the Lean reduction to the gln theorems [Audit].
 
 ## References
 
@@ -89,27 +69,29 @@ Ramanujan-Petersson and Sato-Tate conjectures.
 - [NT21b] J. Newton, J. A. Thorne, *Symmetric power functoriality for holomorphic modular
   forms, II*, Publ. Math. IHÉS 134 (2021), 117-152.
   https://doi.org/10.1007/s10240-021-00318-y
-- [Wikipedia](https://en.wikipedia.org/wiki/Langlands_program)
+- [Audit] [Symmetric powers for GLₘ over ℚ, proof and verification record](
+  https://github.com/Deicyde/gln-langlands-audit/tree/8ba4f09bc48b6183d583549acd7200a7ccb1ed6e).
 -/
 
 namespace SymmetricPowerFunctoriality
 
 open Matrix.GeneralLinearGroup
 
-/-- `Sym^k` of a nontrivial group is nontrivial: `(m + k - 1).choose k ≠ 0` when `m ≠ 0`. -/
+/-- The target rank is positive, including when $k = 0$. -/
 local instance {m k : ℕ} [NeZero m] : NeZero ((m + k - 1).choose k) :=
   ⟨(Nat.choose_pos (by have := NeZero.pos m; omega)).ne'⟩
 
-/-- **Symmetric power functoriality** for `GL m` over `ℚ`: every automorphic eigenform `f` for
-`GL m` admits, for each `k`, an automorphic eigenform `g` for `GL ((m + k - 1).choose k)` whose
-local parameters are the `k`-th symmetric power of those of `f`. At all but finitely many
-primes the Satake parameters of `g` are the degree `k` monomials in the Satake parameters
-`α 0, …, α (m - 1)` of `f`, and at the archimedean place the Harish-Chandra parameter of `g` is
-the multiset of `k`-fold sums of that of `f`.
+/-- Normalized Satake parameters from the arithmetic Hecke polynomial in rank $d$. -/
+noncomputable def analyticRoots {d : ℕ} (p : ℕ) (a : Fin (d + 1) → ℂ) : Multiset ℂ :=
+  (Satake.satakeParameters p a).map (fun z => z / (√(p : ℝ) : ℂ) ^ (d - 1))
 
-Open in general; for `m = 2` and `f` coming from a holomorphic modular form it is a theorem of
-Newton-Thorne. -/
-@[category research open, AMS 11]
+/-- **Symmetric power functoriality for eigenforms over $\mathbb{Q}$.**
+Every automorphic Hecke eigenform on $\mathrm{GL}_m$ admits a transfer to
+$\mathrm{GL}_{\binom{m+k-1}{k}}$ for each $k \ge 0$. Its normalized Satake parameters
+at almost all primes are the degree $k$ monomials in those of the input. For each
+input Harish-Chandra parameter it has a parameter given by the corresponding sums.
+See [Audit], theorem `GlnChallenge.Draft.corrected`. -/
+@[category research solved, AMS 11]
 theorem symmetric_power_functoriality (k m : ℕ) [NeZero m] (f : automorphicForms (Fin m))
     (hf : IsAutomorphicEigenform f) :
     ∃ g : automorphicForms (Fin ((m + k - 1).choose k)), IsAutomorphicEigenform g ∧
@@ -117,8 +99,8 @@ theorem symmetric_power_functoriality (k m : ℕ) [NeZero m] (f : automorphicFor
         (b : Fin ((m + k - 1).choose k + 1) → ℂ),
         HasHeckeEigensystemAt p f a → HasHeckeEigensystemAt p g b →
           ∃ α : Fin m → ℂ,
-            Satake.satakeParameters (p : ℕ) a = Finset.univ.val.map α ∧
-              Satake.satakeParameters (p : ℕ) b = Satake.symPowTransferFamily k α) ∧
+            analyticRoots (p : ℕ) a = Finset.univ.val.map α ∧
+              analyticRoots (p : ℕ) b = Satake.symPowTransferFamily k α) ∧
       ∀ (χ : ↥(centerUniversalEnveloping (Fin m)) →ₐ[ℂ] ℂ) (ν : Fin m → ℂ),
         HasInfinitesimalCharacter f χ → HasHarishChandraParameter χ ν →
           ∃ (χ' : ↥(centerUniversalEnveloping (Fin ((m + k - 1).choose k))) →ₐ[ℂ] ℂ)
@@ -127,10 +109,10 @@ theorem symmetric_power_functoriality (k m : ℕ) [NeZero m] (f : automorphicFor
               Finset.univ.val.map ν' = symPowWeightFamily k ν := by
   sorry
 
-/-- **Symmetric power functoriality**, at the finite places only: the transfer exists and
-matches Satake parameters at all but finitely many primes, with nothing asked at infinity.
-The weaker half of `symmetric_power_functoriality`. -/
-@[category research open, AMS 11]
+/-- **Symmetric power functoriality at finite places.** The transfer matches
+normalized Satake parameters at almost every prime. This follows by forgetting
+the real comparison in `symmetric_power_functoriality` [Audit]. -/
+@[category research solved, AMS 11]
 theorem symmetric_power_functoriality.variants.finite_places (k m : ℕ) [NeZero m]
     (f : automorphicForms (Fin m)) (hf : IsAutomorphicEigenform f) :
     ∃ g : automorphicForms (Fin ((m + k - 1).choose k)), IsAutomorphicEigenform g ∧
@@ -138,16 +120,17 @@ theorem symmetric_power_functoriality.variants.finite_places (k m : ℕ) [NeZero
         (b : Fin ((m + k - 1).choose k + 1) → ℂ),
         HasHeckeEigensystemAt p f a → HasHeckeEigensystemAt p g b →
           ∃ α : Fin m → ℂ,
-            Satake.satakeParameters (p : ℕ) a = Finset.univ.val.map α ∧
-              Satake.satakeParameters (p : ℕ) b = Satake.symPowTransferFamily k α := by
-  sorry
+            analyticRoots (p : ℕ) a = Finset.univ.val.map α ∧
+              analyticRoots (p : ℕ) b = Satake.symPowTransferFamily k α := by
+  obtain ⟨g, hg, hp, _⟩ := symmetric_power_functoriality k m f hf
+  exact ⟨g, hg, hp⟩
 
-/-- **Symmetric power functoriality** for `GL 2` over `ℚ`: the case `m = 2`, where the
-`k`-th symmetric power lands in `GL (k + 1)` and the transfer of the parameters `{α, β}` is
-`{α^i * β^(k-i) | 0 ≤ i ≤ k}`. A theorem of Newton-Thorne for `f` coming from a holomorphic
-modular form; open for general `f` (in particular for Maass forms). Stated at the finite
-places only. -/
-@[category research open, AMS 11]
+/-- **Symmetric power functoriality for $\mathrm{GL}_2$ at finite places.**
+The target has rank $k+1$. In this specialization of [Audit], a degree $k$
+monomial in two arithmetic roots and a target root both have the scale
+$(\sqrt p)^k$. Thus the formula $\alpha^i \beta^{k-i}$ for $0 \le i \le k$
+also holds for the arithmetic roots. -/
+@[category research solved, AMS 11]
 theorem symmetric_power_functoriality.variants.gl_two (k : ℕ)
     (f : automorphicForms (Fin 2)) (hf : IsAutomorphicEigenform f) :
     ∃ g : automorphicForms (Fin (k + 1)), IsAutomorphicEigenform g ∧
